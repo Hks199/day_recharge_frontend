@@ -73,6 +73,11 @@ describe("Authorization", () => {
     expect(canCreate("DEVELOPER", "SUPER_ADMIN")).toBe(false);
   });
   it("forbids financial and management direct routes", () => {
+    for (const path of ["system", "api-switch"]) {
+      expect(allowedPath(path, "SUPER_ADMIN")).toBe(true);
+      for (const role of ["DEVELOPER", "DISTRIBUTOR", "RETAILER"] as const)
+        expect(allowedPath(path, role)).toBe(false);
+    }
     expect(allowedPath("payments", "DISTRIBUTOR")).toBe(false);
     expect(allowedPath("users", "RETAILER")).toBe(false);
     expect(allowedPath("rules", "DISTRIBUTOR")).toBe(false);

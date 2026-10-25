@@ -21,6 +21,13 @@ const AuthPage = lazy(() => import("../features/auth/AuthPages"));
 const RegisterPage = lazy(() => import("../features/auth/RegisterPage"));
 const Shell = lazy(() => import("../components/layout/Shell"));
 const Dashboard = lazy(() => import("../features/reports/Dashboard"));
+const TenantDashboard = lazy(
+  () => import("../features/reports/TenantDashboard"),
+);
+function DashboardPage() {
+  const { user } = useAuth();
+  return user?.role === "SUPER_ADMIN" ? <TenantDashboard /> : <Dashboard />;
+}
 function named<T extends Record<string, unknown>, K extends keyof T>(
   loader: () => Promise<T>,
   key: K,
@@ -45,6 +52,10 @@ const Funding = named(
   () => import("../features/wallets/WalletPages"),
   "FundingPage",
 );
+const FundingReport = lazy(async () => {
+  const { FundingPage } = await import("../features/wallets/WalletPages");
+  return { default: () => <FundingPage reportOnly /> };
+});
 const Payments = named(
   () => import("../features/recharges/PaymentPages"),
   "PaymentsPage",
@@ -53,6 +64,15 @@ const Transactions = named(
   () => import("../features/recharges/PaymentPages"),
   "TransactionsPage",
 );
+function transactionReport(reportType: "RECHARGE" | "BBPS") {
+  return lazy(async () => {
+    const { TransactionsPage } =
+      await import("../features/recharges/PaymentPages");
+    return { default: () => <TransactionsPage reportType={reportType} /> };
+  });
+}
+const RechargeReport = transactionReport("RECHARGE");
+const BbpsReport = transactionReport("BBPS");
 const TransactionDetail = named(
   () => import("../features/recharges/PaymentPages"),
   "TransactionDetail",
@@ -81,6 +101,14 @@ const Notifications = named(
 const Settings = named(
   () => import("../features/settings/SettingsPages"),
   "SettingsPage",
+);
+const System = named(
+  () => import("../features/settings/SystemPages"),
+  "SystemPage",
+);
+const ApiSwitch = named(
+  () => import("../features/settings/SystemPages"),
+  "ApiSwitchPage",
 );
 const Domains = named(
   () => import("../features/settings/SettingsPages"),
@@ -195,8 +223,13 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   }
 }
 const pages = [
+  { path: "recharge-report", element: <RechargeReport /> },
+  { path: "bbps-report", element: <BbpsReport /> },
+  { path: "funding-report", element: <FundingReport /> },
+  { path: "system", element: <System /> },
+  { path: "api-switch", element: <ApiSwitch /> },
   { path: "website", element: <WebsitePage /> },
-  { path: "dashboard", element: <Dashboard /> },
+  { path: "dashboard", element: <DashboardPage /> },
   { path: "profile", element: <Profile /> },
   { path: "wallet", element: <Wallet /> },
   { path: "transfers", element: <Transfers /> },

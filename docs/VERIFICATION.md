@@ -1,5 +1,51 @@
 # Verification evidence
 
+## Support & Security dropdown — 25 October 2026
+
+Matched the four reference entries, Security/Account sections, colored icons and dark panel. Isolated browser checks passed for Complaints navigation, all three availability dialogs, profile access and dropdown bounds at widths from 320 to 1920 pixels. The existing tenant admin navigation, profile and responsive-shell scenario passed. Frontend build and lint passed. Preview: [desktop](screenshots/support-security-dropdown-desktop.png), [mobile](screenshots/support-security-dropdown-mobile.png).
+
+## Company dropdown — 25 October 2026
+
+Matched all eight reference entries, colored icons, the dark panel and Branding section. Browser checks passed for all four supported links, all four availability dialogs, repeated branding-anchor navigation, preserved domain access and layouts at 1920, 1440, 1024, 768 and 390 pixels without horizontal overflow. The existing tenant admin navigation and tenant website editor scenarios passed (2 scenarios). Frontend build and lint passed. Browser checks used isolated API fixtures. Preview: [desktop](screenshots/company-dropdown-desktop.png), [mobile](screenshots/company-dropdown-mobile.png).
+
+## API Switch dropdown — 25 October 2026
+
+Matched the six reference labels and order with a dark panel and colored icons. BBPS BillPay Switch opens bill-service controls; Provider Wise Switch opens the platform-managed route view. The four unsupported routing features display availability dialogs. Desktop/mobile browser checks passed for all entries, dialogs, repeated anchor navigation and horizontal overflow. Both existing System/API Switch browser tests passed, including settings persistence and failed-save draft preservation. Frontend build and lint passed. Browser checks used isolated API fixtures. Preview: [desktop](screenshots/api-switch-dropdown-desktop.png), [mobile](screenshots/api-switch-dropdown-mobile.png).
+
+## System dropdown — 25 October 2026
+
+Matched all nine reference entries with colored icons, a dark scrollable panel, and More before Circles. Services opens tenant service controls; Operators and Apis open the configured route table. System overview remains accessible from API Switch. Other entries explain their unsupported workflows. Desktop/mobile browser inspection verified the full order, all six availability dialogs, supported links, route-table scrolling and no horizontal overflow. The existing admin navigation and both System/API Switch browser scenarios passed (3 scenarios). Menu closing now happens on selection, preventing suspended page loads from closing a newly opened dropdown. Frontend build and lint passed. Preview: [desktop](screenshots/system-dropdown-desktop.png), [mobile](screenshots/system-dropdown-mobile.png).
+
+## Comi/Fees dropdown — 25 October 2026
+
+Matched the four reference entries, colored icons, dark styling and More heading. Plan links to tenant commission rules; Commission Report links to recorded commissions. Payout/verification fee entries show availability dialogs rather than invent fee configuration. Frontend build and lint passed. Desktop/mobile browser inspection verified menu order, both destinations, both dialogs, no horizontal overflow and no browser runtime errors using isolated fixtures. No fee changes or commission mutations were submitted. Preview: [desktop](screenshots/comi-fees-dropdown-desktop.png), [mobile](screenshots/comi-fees-dropdown-mobile.png).
+
+## Users dropdown — 25 October 2026
+
+Matched the five reference entries, colored icons, dark panel and Agents section. Admin & Staff opens the tenant-admin filter with an explicit supported-role note; Manage Agents opens the existing business network. GST, messaging and KYC display availability dialogs. Frontend build and lint passed. Desktop/mobile browser inspection verified the menu order, admin role filter, agent list navigation, all three dialogs, and absence of horizontal overflow using isolated fixtures; no messages or user mutations were submitted. Preview: [desktop](screenshots/users-dropdown-desktop.png), [mobile](screenshots/users-dropdown-mobile.png).
+
+## Admin Reports dropdown — 25 October 2026
+
+Added the six reference entries between User Reports and Users, with colored icons and the Financial heading before Sales Summary. Recharge Live Reports links to the current recharge view; User Sale Report and Sales Summary open their dashboard sections. Unsupported admin-profit, operator-sale and API-sale reports show availability dialogs. Desktop/mobile browser inspection verified every link and dialog, both summary anchors, and overflow handling. Existing Payment and User Reports browser scenarios passed after sharing the dropdown renderer. Frontend build and lint passed. Preview: [desktop](screenshots/admin-reports-dropdown-desktop.png), [mobile](screenshots/admin-reports-dropdown-mobile.png).
+
+## User Reports dropdown — 25 October 2026
+
+Matched all nine reference entries with colored icons and a dark, scrollable panel. Recharge and BBPS views filter service groups on the backend before pagination/counting. Daybook links to the existing wallet ledger; User-wise Summary scrolls to the dashboard's top-ten seller section. Unsupported payout and tenant log reports display availability dialogs. The new report browser scenario and Payment dropdown regression passed on desktop/mobile, including persistent status filters, all availability dialogs, and the user summary anchor. All 49 backend tests passed, including tenant/user isolation and service-group filtering. Both projects build and pass lint. Preview: [desktop](screenshots/user-reports-dropdown-desktop.png), [mobile](screenshots/user-reports-dropdown-mobile.png).
+
+## Payment dropdown — 25 October 2026
+
+Matched the reference's six Fund Management entries, colored icons, dark panel, rounded corners and expanded-menu indicator. Supported entries link to funding requests, a read-only Add Fund Report, authorized transfers, and the wallet ledger. Bank whitelisting and PG/UPI collection display availability dialogs because the backend does not implement them. Desktop/mobile dropdown navigation and the existing tenant admin navigation scenario passed. The production build passed. Preview: [desktop](screenshots/payment-dropdown-desktop.png), [mobile](screenshots/payment-dropdown-mobile.png).
+
+## Tenant admin dashboard — 24 October 2026
+
+Follow-up: System now includes a dedicated overview, and API Switch includes tenant service switches and operator/provider status. Both projects build and pass lint. All 48 backend tests, 27 focused frontend permission/money tests, and four dashboard/System/API Switch browser scenarios pass. Browser coverage includes desktop/mobile menu access, persistence, failed-save draft preservation, and platform-disabled controls. Backend coverage verifies tenant isolation, owner-only access, safe provider metadata, and disabled-service enforcement for recharge and bill inquiries. Provider selection remains platform-managed; this installation supports the MOCK adapter.
+
+Rebuilt `/admin/dashboard` from the six supplied screenshots as one responsive page. Tenant owners have horizontal navigation, user search, period controls, action counts, sales and commission summaries, role and service charts, user balances, recent payments, and a seven-day collection/sales chart. Dashboard data is aggregated by the backend for the authenticated tenant; unsupported house-profit, KYC, banking and approval metrics display unavailable states.
+
+Validation: 49 frontend unit/component tests and 47 backend tests passed. The backend checks include owner-only access, tenant and downline isolation, literal user search, IST midnight boundaries, and exclusion of failed sales. All 25 relevant browser scenarios passed across the main run and targeted correction reruns, covering role logins, dashboard filters, empty/error states, phone/tablet/desktop widths, tenant navigation and website editing. Builds and lint are checked in both projects. Browser tests use isolated fixtures; no live records were created. The temporary MongoDB test server used D: because C: had insufficient free space.
+
+Preview artifacts: [desktop](screenshots/tenant-dashboard-desktop.png) and [mobile](screenshots/tenant-dashboard-mobile.png). Restart the backend to load the new `/api/reports/admin-overview` route if it is not running in watch mode.
+
 Verified on 10 October 2026 in the supplied Windows workspace.
 
 | Check | Evidence |

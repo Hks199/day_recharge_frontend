@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { z } from "zod";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Plus, Users } from "lucide-react";
 import { useAuth } from "../../app/providers";
@@ -25,6 +26,7 @@ export function UsersPage({ downlineId }: { downlineId?: string }) {
   const [create, setCreate] = useState<"DISTRIBUTOR" | "RETAILER" | null>(null);
   const command = useCommand();
   const filters = {
+    q: params.get("q") ?? "",
     role: params.get("role") ?? "",
     status: params.get("status") ?? "",
     sort: params.get("sort") ?? "createdAt",
@@ -85,8 +87,15 @@ export function UsersPage({ downlineId }: { downlineId?: string }) {
       </Modal>
       <Card>
         <Form
+          key={params.toString()}
           initial={filters}
           fields={[
+            {
+              name: "q",
+              label: "Search users",
+              validation: z.string().trim().max(100),
+              placeholder: "Name, email or mobile number",
+            },
             {
               name: "role",
               label: "Role",

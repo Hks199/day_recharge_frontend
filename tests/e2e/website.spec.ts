@@ -71,10 +71,13 @@ test("Editor fields have clear locations, searchable names, and a responsive lay
     .click();
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    if (width === 390) await expect.poll(async () => {
-      const box = await page.locator(".sidebar").boundingBox();
-      return box ? box.x + box.width : 0;
-    }).toBeLessThanOrEqual(0);
+    if (width === 390)
+      await expect
+        .poll(async () => {
+          const box = await page.locator(".sidebar").boundingBox();
+          return box ? box.x + box.width : 0;
+        })
+        .toBeLessThanOrEqual(0);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -123,7 +126,11 @@ test("Tenant website editor saves to tenant APIs and shows field names for valid
     await route.fulfill({ json: website });
   });
   await login(page, "SUPER_ADMIN");
-  await page.getByRole("link", { name: "Public website", exact: true }).click();
+  await page
+    .locator(".ta-navigation summary")
+    .filter({ hasText: "Company" })
+    .click();
+  await page.getByRole("link", { name: "Site Settings", exact: true }).click();
   await page.getByRole("button", { name: "About us", exact: true }).click();
   await page
     .getByLabel("Company story heading", { exact: true })

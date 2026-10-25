@@ -1,5 +1,6 @@
 import { type Page, expect } from "@playwright/test";
-import { websiteFixture } from '../fixtures/website';
+import { websiteFixture } from "../fixtures/website";
+import { adminOverviewFixture } from "../fixtures/admin-overview";
 import type { Role } from "../../src/types/contracts";
 export const ids = {
   user: "aaaaaaaaaaaaaaaaaaaaaaaa",
@@ -41,10 +42,13 @@ export async function fixtures(
         url = new URL(req.url()),
         path = url.pathname,
         method = req.method();
-      if (role === 'DEVELOPER' && !path.startsWith('/api/platform/')) throw new Error(`Developer called tenant API: ${path}`);
-      if (role !== 'DEVELOPER' && path.startsWith('/api/platform/')) throw new Error(`Tenant user called platform API: ${path}`);
+      if (role === "DEVELOPER" && !path.startsWith("/api/platform/"))
+        throw new Error(`Developer called tenant API: ${path}`);
+      if (role !== "DEVELOPER" && path.startsWith("/api/platform/"))
+        throw new Error(`Tenant user called platform API: ${path}`);
       let body: unknown;
-      if (path.endsWith('/public/website') || path.endsWith('/website')) body = websiteFixture(role === 'DEVELOPER');
+      if (path.endsWith("/public/website") || path.endsWith("/website"))
+        body = websiteFixture(role === "DEVELOPER");
       else if (path.endsWith("/public/tenant-config"))
         body = {
           name: "Connected Recharge",
@@ -62,14 +66,26 @@ export async function fixtures(
           requestId: "test-request",
         };
       else if (path.endsWith("/auth/me")) body = user;
+      else if (path.endsWith("/admin-overview"))
+        body = adminOverviewFixture(Number(url.searchParams.get("days") ?? 1));
       else if (path.endsWith("/dashboard"))
         body = {
-          users: [{ _id: "RETAILER", count: role === 'RETAILER' ? 1 : 3 }, ...(role === 'DISTRIBUTOR' || role === 'SUPER_ADMIN' ? [{ _id: role, count: 1 }] : [])],
+          users: [
+            { _id: "RETAILER", count: role === "RETAILER" ? 1 : 3 },
+            ...(role === "DISTRIBUTOR" || role === "SUPER_ADMIN"
+              ? [{ _id: role, count: 1 }]
+              : []),
+          ],
           tenants: [{ _id: "ACTIVE", count: 1 }],
           subscriptions: [{ _id: "ACTIVE", count: 1 }],
           transactions: [{ _id: status, count: 1, volumeMinor: 10000 }],
           commissions: [{ _id: "PAID", amountMinor: 125 }],
-          wallets: [{ _id: "INR", balanceMinor: role === 'SUPER_ADMIN' ? 200000 : 50000 }],
+          wallets: [
+            {
+              _id: "INR",
+              balanceMinor: role === "SUPER_ADMIN" ? 200000 : 50000,
+            },
+          ],
         };
       else if (path === "/api/wallet")
         body = {
@@ -79,7 +95,11 @@ export async function fixtures(
           currency: "INR",
           status: "ACTIVE",
         };
-      else if (['/api/recharges/operators', '/api/bill-payments/operators'].includes(path))
+      else if (
+        ["/api/recharges/operators", "/api/bill-payments/operators"].includes(
+          path,
+        )
+      )
         body = [
           {
             _id: ids.operator,
@@ -203,6 +223,33 @@ export async function fixtures(
           maxRechargeMinor: 100000,
           supportEmail: "support@example.com",
         };
+      else if (path === "/api/tenant/api-switch")
+        body = {
+          enabledServices: ["MOBILE", "DTH"],
+          platformServices: [
+            "MOBILE",
+            "DTH",
+            "POSTPAID",
+            "ELECTRICITY",
+            "BBPS",
+          ],
+          operators: [
+            {
+              _id: ids.operator,
+              name: "Mock Mobile",
+              code: "MOB",
+              serviceType: "MOBILE",
+              enabled: true,
+              provider: {
+                _id: ids.other,
+                name: "Development provider",
+                code: "MOCK",
+                enabled: true,
+                implemented: true,
+              },
+            },
+          ],
+        };
       else if (path.endsWith("/providers"))
         body = [
           {
@@ -266,6 +313,11 @@ export async function login(page: Page, role: Role) {
     .fill("test-account-password");
   await page.getByRole("button", { name: "Sign In" }).click();
   await expect(
-    page.getByRole("heading", { name: "Good to see you, Asha." }),
+    page.getByRole("heading", {
+      name:
+        role === "SUPER_ADMIN"
+          ? /Good (morning|afternoon|evening), Asha/
+          : "Good to see you, Asha.",
+    }),
   ).toBeVisible();
 }

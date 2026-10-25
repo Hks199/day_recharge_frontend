@@ -312,10 +312,15 @@ export function PaymentsPage() {
     </>
   );
 }
-export function TransactionsPage() {
+export function TransactionsPage({
+  reportType,
+}: {
+  reportType?: "RECHARGE" | "BBPS";
+}) {
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const filters = {
+    ...(reportType ? { reportType } : {}),
     status: params.get("status") ?? "",
     from: params.get("from") ?? "",
     to: params.get("to") ?? "",
@@ -325,8 +330,20 @@ export function TransactionsPage() {
   return (
     <>
       <PageTitle
-        title="Transactions"
-        description="Payment history within your authorized business scope."
+        title={
+          reportType === "RECHARGE"
+            ? "Recharge Report"
+            : reportType === "BBPS"
+              ? "BBPS Report"
+              : "Transactions"
+        }
+        description={
+          reportType === "RECHARGE"
+            ? "Mobile and DTH recharge records within your tenant."
+            : reportType === "BBPS"
+              ? "Postpaid, electricity and BBPS bill payment records within your tenant."
+              : "Payment history within your authorized business scope."
+        }
       />{" "}
       <Card>
         <Form

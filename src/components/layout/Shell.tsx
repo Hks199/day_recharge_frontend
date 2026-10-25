@@ -35,6 +35,7 @@ import { useAuth } from "../../app/providers";
 import { api } from "../../lib/api/client";
 import { homes, navigation, roleLabel } from "../../lib/permissions";
 import { Button, Confirm, OnlineState } from "../ui";
+import TenantAdminShell from "./TenantAdminShell";
 const icons = {
   dashboard: LayoutDashboard,
   payments: Smartphone,
@@ -98,6 +99,7 @@ export default function Shell() {
     };
   }, [open]);
   if (!user) return null;
+  if (user.role === "SUPER_ADMIN") return <TenantAdminShell />;
   const home = homes[user.role];
   const active = navigation.find((n) =>
     location.pathname.startsWith(`${home}/${n.path}`),

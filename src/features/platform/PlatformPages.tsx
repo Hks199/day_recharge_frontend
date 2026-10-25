@@ -205,6 +205,12 @@ export function TenantDetail() {
   return (
     <>
       <PageTitle title={tenant.name} description={`Business ID: ${tenant._id}`}>
+        <Link className="btn btn-secondary" to="/platform/tenants">
+          All tenants
+        </Link>
+        <Link className="btn btn-primary" to="/platform/tenants?create=true">
+          Create another tenant
+        </Link>
         <Confirm
           danger={tenant.status === "ACTIVE"}
           title={`${tenant.status === "ACTIVE" ? "Suspend" : "Activate"} business?`}

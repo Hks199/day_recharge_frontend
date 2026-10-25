@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { z } from "zod";
 import { useAuth } from "../../app/providers";
 import {
@@ -196,6 +197,11 @@ export function SettingsPage() {
   const tenant = useResource("/tenant", tenantSchema, !platform);
   const command = useCommand();
   const [enabled, setEnabled] = useState<string[] | null>(null);
+  const { hash, key: locationKey } = useLocation();
+  useEffect(() => {
+    if (hash === "#branding")
+      document.getElementById("branding")?.scrollIntoView({ block: "start" });
+  }, [hash, locationKey, result.data, tenant.data]);
   if (result.isPending) return <Loading />;
   if (result.isError) return <ErrorPanel error={result.error} />;
   const data = result.data;
@@ -206,6 +212,12 @@ export function SettingsPage() {
         title={platform ? "Platform settings" : "Business settings"}
         description="Service restrictions and verified public support contacts."
       />
+      {!platform && (
+        <p style={{ display: "flex", flexWrap: "wrap", gap: 20 }}>
+          <Link to="/admin/website">Public website</Link>
+          <Link to="/admin/domains">Custom domains</Link>
+        </p>
+      )}
       <Card>
         <h2>Enabled services</h2>
         <p>
@@ -282,63 +294,65 @@ export function SettingsPage() {
         />
       </Card>
       {!platform && (
-        <Card>
-          <h2>Branding</h2>
-          <p>
-            Your colors and logo are used throughout your tenant workspace. Text
-            contrast is adjusted for readable primary actions.
-          </p>
-          {tenant.isPending ? (
-            <Loading />
-          ) : tenant.isError ? (
-            <ErrorPanel error={tenant.error} />
-          ) : (
-            <Form
-              key={tenant.data._id}
-              initial={{
-                logo: tenant.data.branding?.logo ?? "",
-                primaryColor: tenant.data.branding?.primaryColor ?? "#2563eb",
-                secondaryColor:
-                  tenant.data.branding?.secondaryColor ?? "#0d9488",
-              }}
-              fields={[
-                {
-                  name: "logo",
-                  label: "Logo URL (HTTPS or /images/ path)",
-                  optional: true,
-                  validation: z
-                    .url()
-                    .startsWith("https://")
-                    .or(z.string().regex(/^\/images\/[a-zA-Z0-9_./-]+$/))
-                    .or(z.literal("")),
-                },
-                {
-                  name: "primaryColor",
-                  label: "Primary color",
-                  type: "color",
-                  validation: z.string().regex(/^#[a-f\d]{6}$/i),
-                },
-                {
-                  name: "secondaryColor",
-                  label: "Secondary color",
-                  type: "color",
-                  validation: z.string().regex(/^#[a-f\d]{6}$/i),
-                },
-              ]}
-              onSubmit={async (v) => {
-                await command(
-                  "/tenant/branding",
+        <div id="branding" style={{ scrollMarginTop: 190 }}>
+          <Card>
+            <h2>Branding</h2>
+            <p>
+              Your colors and logo are used throughout your tenant workspace.
+              Text contrast is adjusted for readable primary actions.
+            </p>
+            {tenant.isPending ? (
+              <Loading />
+            ) : tenant.isError ? (
+              <ErrorPanel error={tenant.error} />
+            ) : (
+              <Form
+                key={tenant.data._id}
+                initial={{
+                  logo: tenant.data.branding?.logo ?? "",
+                  primaryColor: tenant.data.branding?.primaryColor ?? "#2563eb",
+                  secondaryColor:
+                    tenant.data.branding?.secondaryColor ?? "#0d9488",
+                }}
+                fields={[
                   {
-                    primaryColor: v.primaryColor,
-                    secondaryColor: v.secondaryColor,
-                    ...(v.logo ? { logo: v.logo } : {}),
+                    name: "logo",
+                    label: "Logo URL (HTTPS or /images/ path)",
+                    optional: true,
+                    validation: z
+                      .url()
+                      .startsWith("https://")
+                      .or(z.string().regex(/^\/images\/[a-zA-Z0-9_./-]+$/))
+                      .or(z.literal("")),
                   },
-                  "PATCH",
-                );
-              }}
-            />
-          )}
-        </Card>
+                  {
+                    name: "primaryColor",
+                    label: "Primary color",
+                    type: "color",
+                    validation: z.string().regex(/^#[a-f\d]{6}$/i),
+                  },
+                  {
+                    name: "secondaryColor",
+                    label: "Secondary color",
+                    type: "color",
+                    validation: z.string().regex(/^#[a-f\d]{6}$/i),
+                  },
+                ]}
+                onSubmit={async (v) => {
+                  await command(
+                    "/tenant/branding",
+                    {
+                      primaryColor: v.primaryColor,
+                      secondaryColor: v.secondaryColor,
+                      ...(v.logo ? { logo: v.logo } : {}),
+                    },
+                    "PATCH",
+                  );
+                }}
+              />
+            )}
+          </Card>
+        </div>
       )}
     </>
   );

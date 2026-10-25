@@ -43,6 +43,31 @@ const tenant: Role[] = ["SUPER_ADMIN", "DISTRIBUTOR", "RETAILER"];
 const managers: Role[] = ["SUPER_ADMIN", "DISTRIBUTOR"];
 export const navigation: NavItem[] = [
   {
+    path: "recharge-report",
+    label: "Recharge Report",
+    icon: "transactions",
+    roles: ["SUPER_ADMIN"],
+  },
+  {
+    path: "bbps-report",
+    label: "BBPS Report",
+    icon: "transactions",
+    roles: ["SUPER_ADMIN"],
+  },
+  {
+    path: "funding-report",
+    label: "Add Fund Report",
+    icon: "funding",
+    roles: ["SUPER_ADMIN"],
+  },
+  { path: "system", label: "System", icon: "settings", roles: ["SUPER_ADMIN"] },
+  {
+    path: "api-switch",
+    label: "API Switch",
+    icon: "providers",
+    roles: ["SUPER_ADMIN"],
+  },
+  {
     path: "website",
     label: "Public website",
     icon: "domains",

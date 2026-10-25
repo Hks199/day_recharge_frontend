@@ -21,6 +21,7 @@ export default defineConfig({
   server: {
     port: 5179,
     strictPort: true,
+    allowedHosts: ["dayrecharge.niakylie.com"],
     proxy: { "/api": { target: "http://localhost:3000", changeOrigin: false } },
   },
   test: {

@@ -199,52 +199,132 @@ for (const [role, root, paths] of [
     await fixtures(page, role as Role);
     await login(page, role as Role);
     for (const path of paths) {
-      await page
-        .getByRole("navigation", { name: "Workspace", exact: true })
-        .getByRole("link", {
-          name: {
-            users: "Business network",
-            wallet: "Wallet & ledger",
-            transfers: "Transfers",
-            funding: "Funding requests",
-            transactions: "Transactions",
-            commissions: "Commission records",
-            rules: "Commission rules",
-            domains: "Custom domains",
-            settings: "Settings",
-            support: "Support tickets",
-            notifications: "Notifications",
-            payments: "Recharge & bills",
-            tenants: "Tenants & domains",
-            plans: "Subscription plans",
-            subscriptions: "Subscriptions",
-            providers: "Providers",
-            operators: "Create operator",
-            audit: "Audit trail",
-          }[path],
-        })
-        .click();
+      if (role === "SUPER_ADMIN") {
+        if (path === "domains") {
+          await page
+            .locator(".ta-navigation summary")
+            .filter({ hasText: /^Company$/ })
+            .click();
+          await page
+            .getByRole("link", { name: "Manage Company", exact: true })
+            .click();
+          await page
+            .getByRole("link", { name: "Custom domains", exact: true })
+            .click();
+        } else if (path === "settings") {
+          await page
+            .locator(".ta-navigation summary")
+            .filter({ hasText: /^System$/ })
+            .click();
+          await page
+            .locator(".ta-system-dropdown")
+            .getByRole("link", { name: "Services", exact: true })
+            .click();
+          await page
+            .getByRole("link", { name: "System overview", exact: true })
+            .click();
+          await page
+            .locator(".system-destinations a[href='/admin/settings']")
+            .click();
+        } else if (path === "notifications") {
+          await page
+            .locator(".ta-account a[href='/admin/notifications']")
+            .click();
+        } else {
+          const link = page
+            .locator(`.ta-navigation a[href="/admin/${path}"]`)
+            .first();
+          await link
+            .locator("xpath=ancestor::details")
+            .locator("summary")
+            .click();
+          await link.click();
+        }
+        await expect(page).toHaveURL(new RegExp(`/admin/${path}$`));
+        await expect(
+          page.getByRole("heading", {
+            name: (
+              {
+                users: "Business network",
+                wallet: "Wallet & ledger",
+                transfers: "Wallet transfers",
+                funding: "Funding requests",
+                transactions: "Transactions",
+                commissions: "Commission records",
+                rules: "Commission rules",
+                domains: "Custom domains",
+                settings: "Business settings",
+                support: "Support tickets",
+                notifications: "Notifications",
+              } as Record<string, string>
+            )[path],
+            exact: true,
+          }),
+        ).toBeVisible();
+      } else {
+        await page
+          .getByRole("navigation", { name: "Workspace", exact: true })
+          .getByRole("link", {
+            name: {
+              users: "Business network",
+              wallet: "Wallet & ledger",
+              transfers: "Transfers",
+              funding: "Funding requests",
+              transactions: "Transactions",
+              commissions: "Commission records",
+              rules: "Commission rules",
+              domains: "Custom domains",
+              settings: "Settings",
+              support: "Support tickets",
+              notifications: "Notifications",
+              payments: "Recharge & bills",
+              tenants: "Tenants & domains",
+              plans: "Subscription plans",
+              subscriptions: "Subscriptions",
+              providers: "Providers",
+              operators: "Create operator",
+              audit: "Audit trail",
+            }[path],
+          })
+          .click();
+      }
       await expect(page.locator(".loading")).toHaveCount(0);
       await expect(page.locator(".error-panel")).toHaveCount(0);
     }
-    await page
-      .getByRole("navigation", { name: "Workspace", exact: true })
-      .getByRole("link", { name: "My account" })
-      .click();
+    if (role === "SUPER_ADMIN") {
+      await page.getByRole("link", { name: "My account", exact: true }).click();
+    } else {
+      await page
+        .getByRole("navigation", { name: "Workspace", exact: true })
+        .getByRole("link", { name: "My account" })
+        .first()
+        .click();
+    }
     await expect(
       page.getByRole("heading", { name: "My account" }),
     ).toBeVisible();
     await page.setViewportSize({ width: 360, height: 800 });
-    await page.getByRole("button", { name: "Open navigation" }).click();
+    await page
+      .getByRole("button", {
+        name: role === "SUPER_ADMIN" ? "Toggle navigation" : "Open navigation",
+      })
+      .click();
     await expect(
       page.getByRole("navigation", { name: "Workspace", exact: true }),
     ).toBeVisible();
     await page
       .getByRole("navigation", { name: "Workspace", exact: true })
-      .getByRole("link", { name: "Overview" })
+      .getByRole("link", {
+        name: role === "SUPER_ADMIN" ? "Dashboard" : "Overview",
+      })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Good to see you, Asha." }),
+      page.getByRole("heading", {
+        name:
+          role === "SUPER_ADMIN"
+            ? /Good (morning|afternoon|evening), Asha/
+            : "Good to see you, Asha.",
+      }),
     ).toBeVisible();
     expect(
       await page.evaluate(

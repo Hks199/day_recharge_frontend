@@ -324,7 +324,7 @@ export function TransfersPage() {
     </>
   );
 }
-export function FundingPage() {
+export function FundingPage({ reportOnly = false }: { reportOnly?: boolean }) {
   const { user } = useAuth();
   const command = useCommand();
   const developer = user!.role === "DEVELOPER";
@@ -410,40 +410,46 @@ export function FundingPage() {
   return (
     <>
       <PageTitle
-        title="Funding requests"
-        description="Request approval for funds verified outside this platform."
+        title={reportOnly ? "Add Fund Report" : "Funding requests"}
+        description={
+          reportOnly
+            ? "Recorded funding requests, amounts, references and approval status for your tenant."
+            : "Request approval for funds verified outside this platform."
+        }
       />
       <Alert>
         A request is not proof of payment. Approval is a manual, audited action
         and does not initiate a bank payment.
       </Alert>
-      <Card>
-        <h2>Request wallet funding</h2>
-        <Form
-          fields={[
-            {
-              name: "amount",
-              label: "Amount (₹)",
-              type: "money",
-              validation: moneyInput,
-            },
-            {
-              name: "reference",
-              label: "External bank reference",
-              validation: z.string().min(8).max(100),
-              help: "Use the unique reference for funds confirmed outside this platform.",
-            },
-          ]}
-          submitLabel="Submit funding request"
-          onSubmit={(v) =>
-            command("/wallet/funding-requests", {
-              amountMinor: toPaise(v.amount),
-              reference: v.reference,
-            })
-          }
-          successMessage="Funding requested. Your balance changes only after approval."
-        />
-      </Card>
+      {!reportOnly && (
+        <Card>
+          <h2>Request wallet funding</h2>
+          <Form
+            fields={[
+              {
+                name: "amount",
+                label: "Amount (₹)",
+                type: "money",
+                validation: moneyInput,
+              },
+              {
+                name: "reference",
+                label: "External bank reference",
+                validation: z.string().min(8).max(100),
+                help: "Use the unique reference for funds confirmed outside this platform.",
+              },
+            ]}
+            submitLabel="Submit funding request"
+            onSubmit={(v) =>
+              command("/wallet/funding-requests", {
+                amountMinor: toPaise(v.amount),
+                reference: v.reference,
+              })
+            }
+            successMessage="Funding requested. Your balance changes only after approval."
+          />
+        </Card>
+      )}
       <Card>
         <h2>
           {user!.role === "SUPER_ADMIN" ? "Tenant requests" : "Your requests"}
@@ -474,6 +480,7 @@ export function FundingPage() {
                 {
                   title: "Decision",
                   render: (r) =>
+                    !reportOnly &&
                     user!.role === "SUPER_ADMIN" &&
                     r.userId !== user!.id &&
                     r.status === "REQUESTED" ? (
