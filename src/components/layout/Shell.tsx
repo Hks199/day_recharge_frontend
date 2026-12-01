@@ -70,6 +70,13 @@ export default function Shell() {
         ? document.activeElement
         : null;
     const drawer = drawerRef.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const breakpoint = window.matchMedia("(min-width: 768px)");
+    const resize = () => {
+      if (breakpoint.matches) setOpen(false);
+    };
+    breakpoint.addEventListener("change", resize);
     const focusable = () =>
       Array.from(
         drawer?.querySelectorAll<HTMLElement>(
@@ -95,6 +102,8 @@ export default function Shell() {
     document.addEventListener("keydown", keyboard);
     return () => {
       document.removeEventListener("keydown", keyboard);
+      breakpoint.removeEventListener("change", resize);
+      document.body.style.overflow = previousOverflow;
       previous?.focus();
     };
   }, [open]);

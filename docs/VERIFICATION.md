@@ -1,5 +1,13 @@
 # Verification evidence
 
+## Mobile usability audit — 7 November 2026
+
+Added `tests/e2e/mobile.spec.ts` to cover the authenticated pages for all four roles, public pages, phone-sized forms, narrow and landscape viewports, scrolling navigation, rotation, long tenant branding/account details, security dialogs and payment review. Fixtures isolate every API request; no real accounts or payments are created. Existing dashboard typography and compact spacing are preserved.
+
+Validation: all 8 mobile audit scenarios and 6 existing role-navigation/System/API Switch regressions passed. All 49 unit/component tests, the production build and ESLint passed. Layout coverage includes 320×568, 390×844, 844×390, 740×360 and a short 390×360 viewport. No page-level horizontal overflow was found in the audited routes after fixes; wide record tables keep their own horizontal scrolling.
+
+Fixed phone form text sizing, 44px header/dialog/button targets, menu height limits on short screens, sidebar background scrolling and rotation cleanup, Escape focus return in tenant navigation, and long tenant-name/account-text wrapping. Screenshots: [tenant dashboard](screenshots/mobile-audit-tenant.png), [payment review](screenshots/mobile-audit-payment.png). Checks emulate browser viewports; physical iOS/Android hardware and a native mobile application are outside this audit.
+
 ## Support & Security dropdown — 25 October 2026
 
 Matched the four reference entries, Security/Account sections, colored icons and dark panel. Isolated browser checks passed for Complaints navigation, all three availability dialogs, profile access and dropdown bounds at widths from 320 to 1920 pixels. The existing tenant admin navigation, profile and responsive-shell scenario passed. Frontend build and lint passed. Preview: [desktop](screenshots/support-security-dropdown-desktop.png), [mobile](screenshots/support-security-dropdown-mobile.png).

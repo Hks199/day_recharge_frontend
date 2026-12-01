@@ -2749,6 +2749,39 @@ details[open] summary svg {
     max-width: 125px;
   }
 }
+@media (max-width: 999px) {
+  /* Keep focused form controls readable without automatic phone-browser zoom. */
+  :root
+    body
+    :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]) {
+    font-size: 16px;
+  }
+}
+@media (max-width: 767px) {
+  .btn,
+  .icon-button,
+  .drawer-close,
+  .dialog-close {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .dialog-content {
+    overscroll-behavior-y: contain;
+    overflow-wrap: anywhere;
+  }
+  .page-heading > div {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .page-heading h1,
+  .card p,
+  .card h2 {
+    overflow-wrap: anywhere;
+  }
+  .sidebar {
+    overscroll-behavior-y: contain;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

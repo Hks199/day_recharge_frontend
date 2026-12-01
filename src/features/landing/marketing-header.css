@@ -53,6 +53,9 @@
     right: -32px;
     gap: 2px;
     margin-right: 0;
+    max-height: calc(100dvh - 110px);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
   }
   .lp .marketing-header .lp-nav a {
     padding: 13px 10px;
@@ -76,6 +79,7 @@
   .lp .marketing-header .lp-nav {
     left: -20px;
     right: -20px;
+    max-height: calc(100dvh - 98px);
   }
   .lp .marketing-header .lp-menu {
     margin-left: auto;

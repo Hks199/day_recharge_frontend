@@ -462,7 +462,7 @@ export default function TenantDashboard() {
           ) : (
             <div className="td-donut-row">
               <div className="td-donut">
-                <ResponsiveContainer width="100%" height={330}>
+                <ResponsiveContainer width="100%" height={280}>
                   <PieChart>
                     <Pie
                       isAnimationActive={false}
@@ -742,7 +742,7 @@ export default function TenantDashboard() {
               </span>
             </div>
             <div className="td-trend">
-              <ResponsiveContainer width="100%" height={300}>
+              <ResponsiveContainer width="100%" height={250}>
                 <AreaChart
                   data={d.trend}
                   margin={{ top: 20, right: 16, bottom: 10, left: 10 }}

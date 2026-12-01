@@ -636,6 +636,21 @@ export default function TenantAdminShell() {
   const location = useLocation();
   const navigate = useNavigate();
   const navRef = useRef<HTMLElement>(null);
+  const topbarRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const topbar = topbarRef.current;
+    if (!topbar) return;
+    const measure = () =>
+      navRef.current?.style.setProperty(
+        "--ta-topbar-height",
+        `${topbar.getBoundingClientRect().height}px`,
+      );
+    const observer = new ResizeObserver(measure);
+    observer.observe(topbar);
+    measure();
+    return () => observer.disconnect();
+  }, []);
   const closeNavigation = useCallback(() => {
     setMobileOpen(false);
     navRef.current
@@ -655,6 +670,8 @@ export default function TenantAdminShell() {
           ?.querySelectorAll("details[open]")
           .forEach((el) => el.removeAttribute("open"));
         setMobileOpen(false);
+        if (menuButtonRef.current?.getAttribute("aria-expanded") === "true")
+          menuButtonRef.current.focus();
       }
     };
     document.addEventListener("pointerdown", close);
@@ -668,7 +685,7 @@ export default function TenantAdminShell() {
   return (
     <div className="tenant-admin-shell">
       <header className="ta-header">
-        <div className="ta-topbar">
+        <div className="ta-topbar" ref={topbarRef}>
           <Link to="/admin/dashboard" className="ta-brand">
             {brand.logo ? (
               <img src={brand.logo} alt="" />
@@ -743,8 +760,10 @@ export default function TenantAdminShell() {
               <span className="sr-only">Sign out</span>
             </Confirm>
             <button
+              ref={menuButtonRef}
               className="ta-menu-toggle ta-icon-button"
               aria-label="Toggle navigation"
+              aria-controls="tenant-workspace-navigation"
               aria-expanded={mobileOpen}
               onClick={() => setMobileOpen(!mobileOpen)}
             >
@@ -753,6 +772,7 @@ export default function TenantAdminShell() {
           </div>
         </div>
         <nav
+          id="tenant-workspace-navigation"
           className={`ta-navigation ${mobileOpen ? "ta-navigation-open" : ""}`}
           aria-label="Workspace"
           ref={navRef}
